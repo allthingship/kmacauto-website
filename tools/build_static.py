@@ -4,7 +4,8 @@ import json, re, sys, os, shutil, html
 SRC = "/mnt/project-files/kmac-website-service-pages"
 LOGO = "/mnt/project-files/kmac-logo"
 BASECSS = "/mnt/project-files/.task-notes/cmsg_017JaG451JkXqcXjPNs5PWsNYFRgfCc4D15mWRi9TSt3eW/sq-custom-css.css"
-out = sys.argv[1]; preview = len(sys.argv) > 2
+out = sys.argv[1]; mode = sys.argv[2] if len(sys.argv) > 2 else "live"
+preview = mode in ("preview", "gh")  # relative links; "gh" = github.io preview without custom domain
 DOMAIN = "https://kmacauto.com"
 SQ = "https://static1.squarespace.com/static/6b2c3b401863b51d45717ba1/t/"
 MAP = {  # Squarespace upload -> local file
@@ -83,8 +84,9 @@ nf = ('<div class="kmac"><section class="sec pad" style="min-height:70vh"><p cla
       '<h1>We couldn\'t find that page.</h1><p style="margin-top:24px"><a class="ul" href="/">Go to the KMAC Auto home page</a>'
       ' or call <a class="tel" href="tel:+16137465622">613-746-5622</a>.</p></section></div>')
 open(f"{out}/404.html","w").write(doc("Page not found | KMAC Auto", "KMAC Auto, Ottawa.", "/404", fix(nf)))
-if not preview:
+if mode == "live":
     open(f"{out}/CNAME","w").write("kmacauto.com\n")
+if mode in ("live", "gh"):
     open(f"{out}/robots.txt","w").write(f"User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n")
     open(f"{out}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{DOMAIN}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
