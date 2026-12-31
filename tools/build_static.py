@@ -5,7 +5,7 @@ SRC = "/mnt/project-files/kmac-website-service-pages"
 LOGO = "/mnt/project-files/kmac-logo"
 BASECSS = "/mnt/project-files/.task-notes/cmsg_017JaG451JkXqcXjPNs5PWsNYFRgfCc4D15mWRi9TSt3eW/sq-custom-css.css"
 out = sys.argv[1]; mode = sys.argv[2] if len(sys.argv) > 2 else "live"
-preview = mode in ("preview", "gh")  # relative links; "gh" = github.io preview without custom domain
+preview = True  # relative links everywhere; "live" adds the kmacauto.com CNAME, "gh" = github.io preview without it
 DOMAIN = "https://kmacauto.com"
 SQ = "https://static1.squarespace.com/static/6b2c3b401863b51d45717ba1/t/"
 MAP = {  # Squarespace upload -> local file
@@ -43,7 +43,7 @@ def fix(s):
     s = s.replace('<span class="lab">© 2026 KMAC Auto Inc.</span>', '<span class="lab">© 2026 KMAC Auto Inc. · Powered by THE ALL THINGS HIP PRODUCTION COMPANY</span>')
     if preview:
         s = re.sub(r'href="/([a-z0-9-]+)"', r'href="\1.html"', s)
-        s = s.replace('href="/"', 'href="index.html"')
+        s = s.replace('href="/"', 'href="index.html"').replace('href="/#', 'href="index.html#')
     return s
 
 pages = json.load(open(f"{SRC}/pages.json"))
