@@ -63,6 +63,14 @@ FLEET_NAMES = [l.strip() for l in open(_FN)] if os.path.exists(_FN) else []
 FLEET_NAMES = [n for n in FLEET_NAMES if n]
 MAKES = "Mercedes-Benz · BMW · Audi · Volkswagen · Lexus · Toyota · Ford · GM · Chrysler · Dodge · Nissan · Mazda"
 EXTRA_CSS = """
+.kmac .hspecs{display:flex;flex-wrap:wrap;margin-top:clamp(28px,3vw,44px);border-top:1px solid var(--gold);max-width:820px}
+.kmac .hspecs div{flex:1 1 0;min-width:160px;padding:16px 22px 0 0}
+.kmac .hspecs div+div{padding-left:22px;border-left:1px solid var(--line)}
+.kmac .hero .hspecs .lab{display:block;margin:0 0 6px;font-size:10px;letter-spacing:.16em}
+.kmac .hspecs b{display:block;font:400 clamp(16px,1.5vw,21px)/1.2 Archivo,Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#111}
+.kmac .hmakes{margin-top:28px}
+@media(min-width:861px){.kmac .hero .txt{grid-template-columns:minmax(0,1fr) minmax(0,400px)!important;padding-bottom:clamp(36px,4vw,64px)!important;align-items:start!important;gap:clamp(32px,4vw,72px)!important}}
+@media(max-width:600px){.kmac .hspecs{display:block}.kmac .hspecs div,.kmac .hspecs div+div{padding:12px 0;border-left:0}.kmac .hspecs div+div{border-top:1px solid var(--line)}}
 .kmac .flogo{max-width:760px}
 .kmac .fmakes{display:block;width:100%;max-width:603px;height:auto;margin:18px 0 0}
 .kmac .makes{margin:22px 0 0;padding:18px 0 0;border-top:1px solid var(--line);font:400 14px/1.7 "Inter Tight",Arial,sans-serif;letter-spacing:.06em;color:var(--ink)}
@@ -93,6 +101,12 @@ def extras(s, slug):
     makes = f'<div class="pad"><p class="makes"><span class="lab">Makes we service</span>{MAKES}</p></div>'
     s = re.sub(r'(<div class="pad"><div class="specs">.*?</div></div></div>)', lambda m: m.group(1) + makes, s, count=1, flags=re.S)
     if slug == "home":
+        # Dec 31 revamp: stats move up under the headline as a compact row; makes line moves under the services list
+        m = re.search(r'<div class="pad"><div class="specs">(.*?)</div></div>' + re.escape(makes), s, re.S)
+        if m:
+            s = s.replace(m.group(0), '', 1)
+            s = s.replace('<h1>Car care you can count on.</h1></div>', '<h1>Car care you can count on.</h1><div class="hspecs">' + m.group(1) + '</div></div>', 1)
+            s = s.replace('<span><strong>Domestic, import and European</strong> vehicles</span></div>', '<span><strong>Domestic, import and European</strong> vehicles</span></div><p class="makes hmakes"><span class="lab">Makes we service</span>' + MAKES + '</p>', 1)
         fh = FLEET_HOME.replace("@@TRUSTED@@", t)
         s = s.replace('<section class="sec pad" id="tires"', fh + '<section class="sec pad" id="tires"', 1)
         s = s.replace('<span><strong>Fleet accounts</strong> welcome</span>', '<span><a href="fleet-maintenance-ottawa.html"><strong>Fleet accounts</strong> welcome</a></span>', 1)
