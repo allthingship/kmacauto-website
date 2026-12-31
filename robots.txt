@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kmacauto.com/sitemap.xml
