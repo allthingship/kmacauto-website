@@ -1,7 +1,8 @@
 # Builds a standalone static copy of the KMAC Auto site from the Squarespace code blocks.
 # usage: python3 -I build_static.py OUTDIR [preview]
 import json, re, sys, os, shutil, html
-SRC = "/mnt/project-files/kmac-website-service-pages"
+SRC = "/mnt/project-files/kmac-website-service-pages"  # home code block
+SVC = os.environ.get("SVC", SRC)  # service pages + pages.json (built by svc/build.py)
 LOGO = "/mnt/project-files/kmac-logo"
 BASECSS = "/mnt/project-files/.task-notes/cmsg_017JaG451JkXqcXjPNs5PWsNYFRgfCc4D15mWRi9TSt3eW/sq-custom-css.css"
 out = sys.argv[1]; mode = sys.argv[2] if len(sys.argv) > 2 else "live"
@@ -28,6 +29,9 @@ A = "assets/" if preview else "/assets/"
 for f in list(MAP.values()) + ["kmac-favicon-256.png"]:
     shutil.copy(f"{LOGO}/{f}", f"{out}/assets/{f}")
 shutil.copy("/mnt/project-files/kmac-google-profile/v3/cover-white-accent-1920x1080.jpg", f"{out}/assets/social-cover.jpg")
+SHARP = os.path.dirname(os.path.abspath(__file__)) + "/sharp"
+for f in ("kmac-wordmark.svg", "kmac-makers.png"):
+    shutil.copy(f"{SHARP}/{f}", f"{out}/assets/{f}")
 
 base = open(BASECSS).read()
 # drop Squarespace-only rules (hiding its header/footer, section padding) and the full-bleed hack
@@ -35,18 +39,71 @@ base = re.sub(r'body:has\(\.kmac\)\{overflow-x:hidden\}', '', base)
 base = re.sub(r'(body:has\(\.kmac\)[^{]*|section\.page-section:has\(\.kmac\)[^{]*|\.sqs-block:has\(\.kmac\)[^{]*)\{[^}]*\}', '', base)
 base = base.replace("position:relative;left:50%;width:100vw;margin-left:-50vw;", "position:relative;width:100%;")
 base = "html,body{margin:0;padding:0;background:#fff}body{overflow-x:hidden}img,video{max-width:100%}" + base
-open(f"{out}/assets/base.css", "w").write(base)
+open(f"{out}/assets/base.css", "w").write(base)  # EXTRA_CSS appended below
 
 def fix(s):
     s = re.sub(re.escape(SQ) + r'[0-9a-f]+/\d+/([\w.-]+)', lambda m: A + MAP[m.group(1)], s)
     assert "squarespace" not in s
+    # sharp logo: vector wordmark for header and footer; maker emblems shown at half their pixel width
+    s = s.replace("kmac-wordmark.png", "kmac-wordmark.svg")
+    s = re.sub(r'<img class="flogo" src="([^"]*)kmac-logo-transparent\.png" alt="KMAC Auto">',
+               r'<img class="flogo" src="\1kmac-wordmark.svg" alt="KMAC Auto"><img class="fmakes" src="\1kmac-makers.png" width="603" height="23" alt="Audi, BMW, Volkswagen, Land Rover, Mercedes-Benz, Jaguar">', s)
     s = s.replace('<span class="lab">© 2026 KMAC Auto Inc.</span>', '<span class="lab">© 2026 KMAC Auto Inc. · Powered by THE ALL THINGS HIP PRODUCTION COMPANY</span>')
     if preview:
         s = re.sub(r'href="/([a-z0-9-]+)"', r'href="\1.html"', s)
         s = s.replace('href="/"', 'href="index.html"').replace('href="/#', 'href="index.html#')
     return s
 
-pages = json.load(open(f"{SRC}/pages.json"))
+
+# ---- Dec 31 additions: fleet maintenance, makes we service, battery/rustproofing wording ----
+# Fleet client names shown on the site. Empty this list to drop the "Trusted by" block everywhere.
+# Fleet client names for the "Trusted by" block: left empty until the shop OKs naming clients (names kept in the task notes).
+FLEET_NAMES = []
+MAKES = "Mercedes-Benz · BMW · Audi · Volkswagen · Lexus · Toyota · Ford · GM · Chrysler · Dodge · Nissan · Mazda"
+EXTRA_CSS = """
+.kmac .flogo{max-width:760px}
+.kmac .fmakes{display:block;width:100%;max-width:603px;height:auto;margin:18px 0 0}
+.kmac .makes{margin:22px 0 0;padding:18px 0 0;border-top:1px solid var(--line);font:400 14px/1.7 "Inter Tight",Arial,sans-serif;letter-spacing:.06em;color:var(--ink)}
+.kmac .makes .lab{display:block;margin-bottom:6px}
+.kmac .trusted{margin-top:clamp(40px,5vw,64px);padding-top:24px;border-top:1px solid rgba(184,145,63,.6)}
+.kmac .trusted ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 12px}
+.kmac .trusted li{padding:10px 18px;border:1px solid rgba(184,145,63,.55);border-radius:999px;font:500 13px/1.2 "Inter Tight",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.kmac .dark .trusted li{color:#fff}
+.kmac #fleet .fctas{margin-top:clamp(36px,4vw,56px);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.kmac #fleet .fctas .btn{color:#fff;border-color:rgba(255,255,255,.5)}
+.kmac #fleet .fctas .btn.hot{border-color:var(--red)}
+"""
+def trusted_block():
+    if not FLEET_NAMES: return ""
+    lis = "".join(f"<li>{html.escape(n)}</li>" for n in FLEET_NAMES)
+    return f'<div class="trusted"><p class="lab">Trusted by fleets and businesses including</p><ul>{lis}</ul></div>'
+FLEET_HOME = ('<section class="sec pad dark" id="fleet"><div class="head"><div><p class="lab">Fleet maintenance</p><h2>Keeping Ottawa fleets on the road</h2></div>'
+  '<p class="intro" style="color:rgba(255,255,255,.75)">A big part of our work is for businesses. We service company cars, vans and pickups, and we work inside your fleet program\'s approval process so your vehicles get back out fast.</p></div>'
+  '<div class="steps">'
+  '<div><i>01</i><h3>Scheduled maintenance</h3><p>Oil changes, filters, fluids and inspections on the schedule your fleet program sets.</p></div>'
+  '<div><i>02</i><h3>Repairs and diagnostics</h3><p>Brakes, suspension, steering, engine and electrical work, with photos of what we find.</p></div>'
+  '<div><i>03</i><h3>DriveON safety inspections</h3><p>A licensed DriveON inspection centre for your Ontario safety inspections.</p></div>'
+  '<div><i>04</i><h3>Fleet program billing</h3><p>Estimates through your fleet management company\'s online system, invoiced the way your program requires.</p></div>'
+  '</div>@@TRUSTED@@<div class="fctas"><a class="btn hot" href="fleet-maintenance-ottawa.html">Fleet maintenance</a><a class="btn" href="tel:+16137465622">Call to set up your fleet</a></div></section>')
+def extras(s, slug):
+    t = trusted_block()
+    s = s.replace('"@type":"AutoRepair","name":"KMAC Auto",', '"@type":"AutoRepair","name":"KMAC Auto","legalName":"KMAC Auto Inc.",')
+    makes = f'<div class="pad"><p class="makes"><span class="lab">Makes we service</span>{MAKES}</p></div>'
+    s = re.sub(r'(<div class="pad"><div class="specs">.*?</div></div></div>)', lambda m: m.group(1) + makes, s, count=1, flags=re.S)
+    if slug == "home":
+        fh = FLEET_HOME.replace("@@TRUSTED@@", t)
+        s = s.replace('<section class="sec pad" id="tires"', fh + '<section class="sec pad" id="tires"', 1)
+        s = s.replace('<span><strong>Fleet accounts</strong> welcome</span>', '<span><a href="fleet-maintenance-ottawa.html"><strong>Fleet accounts</strong> welcome</a></span>', 1)
+        s = s.replace("We do battery work every day and sell new batteries, so we can replace a weak or dead battery and get you back on the road.", "We do battery work every day and sell premium batteries from trusted brands, so we can replace a weak or dead battery and get you back on the road.")
+        s = s.replace("Protects your car's body and underside from road salt and rust.", "Long-lasting undercoating that protects your car's body and underside from road salt and rust.")
+        i = s.find("<footer")
+        if i > 0:
+            s = s[:i] + s[i:].replace('<a href="driveon-safety-inspection-ottawa.html">DriveON safety inspections</a>', '<a href="driveon-safety-inspection-ottawa.html">DriveON safety inspections</a><a href="fleet-maintenance-ottawa.html">Fleet maintenance</a>', 1)
+    if slug == "fleet-maintenance-ottawa" and t:
+        s = s.replace('<section class="sec pad dark" id="how">', '<section class="sec pad" style="padding-top:0">' + t + '</section><section class="sec pad dark" id="how">', 1)
+    return s
+
+pages = json.load(open(f"{SVC}/pages.json"))
 HOME_DESC = ("Licensed DriveON safety inspection centre in Ottawa since 2008. Wheel alignment, complete vehicle "
              "diagnostics, batteries, new tires and rims, brakes and more. Written estimate and photos first. 613-746-5622.")
 HOME_LD = json.dumps({"@context":"https://schema.org","@type":"AutoRepair","name":"KMAC Auto","legalName":"KMAC Auto Inc.",
@@ -71,12 +128,13 @@ def doc(title, desc, path, body, extra=""):
 </body></html>
 """
 
-home = fix(open(f"{SRC}/home-code-block-live28.html").read())
+home = extras(fix(open(f"{SRC}/home-code-block-live28.html").read()), "home")
 open(f"{out}/index.html","w").write(doc("KMAC Auto | DriveON Safety & Auto Repair in Ottawa", HOME_DESC, "/", home,
      f'<script type="application/ld+json">{HOME_LD}</script>'))
+open(f"{out}/assets/base.css", "a").write(EXTRA_CSS)
 urls = ["/"]
 for p in pages:
-    body = fix(open(f"{SRC}/{p['slug']}.html").read())
+    body = extras(fix(open(f"{SVC}/{p['slug']}.html").read()), p["slug"])
     open(f"{out}/{p['slug']}.html","w").write(doc(p["seo"], p["desc"], "/"+p["slug"], body))
     urls.append("/"+p["slug"])
 
