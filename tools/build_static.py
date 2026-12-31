@@ -29,6 +29,8 @@ A = "assets/" if preview else "/assets/"
 for f in list(MAP.values()) + ["kmac-favicon-256.png"]:
     shutil.copy(f"{LOGO}/{f}", f"{out}/assets/{f}")
 shutil.copy("/mnt/project-files/kmac-google-profile/v3/cover-white-accent-1920x1080.jpg", f"{out}/assets/social-cover.jpg")
+for _f in (os.listdir(os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos")) if os.path.isdir(os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos")) else []):
+    if _f.endswith(".png"): shutil.copy(os.path.join(os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos"), _f), f"{out}/assets/{_f}")
 SHARP = os.path.dirname(os.path.abspath(__file__)) + "/sharp"
 for f in ("kmac-wordmark.svg", "kmac-makers.png"):
     shutil.copy(f"{SHARP}/{f}", f"{out}/assets/{f}")
@@ -79,14 +81,26 @@ EXTRA_CSS = """
 .kmac .trusted ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 12px}
 .kmac .trusted li{padding:10px 18px;border:1px solid rgba(184,145,63,.55);border-radius:999px;font:500 13px/1.2 "Inter Tight",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .kmac .dark .trusted li{color:#fff}
+.kmac .trusted ul{align-items:center}
+.kmac .trusted li.tlogo{padding:0 10px;display:flex;align-items:center;border:0;background:none}
+.kmac .trusted li.tlogo img{display:block;height:20px;width:auto;max-width:120px;opacity:.9}
+.kmac .dark .trusted li.tlogo img{filter:invert(1)}
 .kmac #fleet .fctas{margin-top:clamp(36px,4vw,56px);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .kmac #fleet .fctas .btn{color:#fff;border-color:rgba(255,255,255,.5)}
 .kmac #fleet .fctas .btn.hot{border-color:var(--red)}
 """
+# Dec 31: official logos (from each company's own site) for some fleets; files + map live outside the repo
+_LD = os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos")
+FLEET_LOGOS = {}
+if os.path.exists(f"{_LD}/map.txt"):
+    for l in open(f"{_LD}/map.txt"):
+        if "|" in l:
+            n, f = l.strip().split("|")[:2]; FLEET_LOGOS[n] = f
 def trusted_block():
     if not FLEET_NAMES: return ""
-    lis = "".join(f"<li>{html.escape(n)}</li>" for n in FLEET_NAMES)
-    return f'<div class="trusted"><p class="lab">Trusted by fleets and businesses including</p><ul>{lis}</ul></div>'
+    logos = "".join(f'<li class="tlogo"><img src="assets/{FLEET_LOGOS[n]}" alt="{html.escape(n)}" loading="lazy"></li>' for n in FLEET_NAMES if n in FLEET_LOGOS)
+    lis = "".join(f"<li>{html.escape(n)}</li>" for n in FLEET_NAMES if n not in FLEET_LOGOS)
+    return f'<div class="trusted"><p class="lab">Trusted by fleets and businesses including</p><ul>{logos}{lis}</ul></div>'
 FLEET_HOME = ('<section class="sec pad dark" id="fleet"><div class="head"><div><p class="lab">Fleet maintenance</p><h2>Keeping Ottawa fleets on the road</h2></div>'
   '<p class="intro" style="color:rgba(255,255,255,.75)">A big part of our work is for businesses. We service company cars, vans and pickups, and we work inside your fleet program\'s approval process so your vehicles get back out fast.</p></div>'
   '<div class="steps">'
@@ -99,14 +113,18 @@ def extras(s, slug):
     t = trusted_block()
     s = s.replace('"@type":"AutoRepair","name":"KMAC Auto",', '"@type":"AutoRepair","name":"KMAC Auto","legalName":"KMAC Auto Inc.",')
     makes = f'<div class="pad"><p class="makes"><span class="lab">Makes we service</span>{MAKES}</p></div>'
-    s = re.sub(r'(<div class="pad"><div class="specs">.*?</div></div></div>)', lambda m: m.group(1) + makes, s, count=1, flags=re.S)
+    if slug == "home":
+        s = re.sub(r'(<div class="pad"><div class="specs">.*?</div></div></div>)', lambda m: m.group(1) + makes, s, count=1, flags=re.S)
+    else:
+        # Dec 31 (user): the stats row and makes line belong on the home page only
+        s = re.sub(r'<div class="pad"><div class="specs">.*?</div></div></div>', '', s, count=1, flags=re.S)
     if slug == "home":
         # Dec 31 revamp: stats move up under the headline as a compact row; makes line moves under the services list
         m = re.search(r'<div class="pad"><div class="specs">(.*?)</div></div>' + re.escape(makes), s, re.S)
         if m:
             s = s.replace(m.group(0), '', 1)
             s = s.replace('<h1>Car care you can count on.</h1></div>', '<h1>Car care you can count on.</h1><div class="hspecs">' + m.group(1) + '</div></div>', 1)
-            s = s.replace('<span><strong>Domestic, import and European</strong> vehicles</span></div>', '<span><strong>Domestic, import and European</strong> vehicles</span></div><p class="makes hmakes"><span class="lab">Makes we service</span>' + MAKES + '</p>', 1)
+            # Dec 31 (user): makes line removed from the site entirely
         fh = FLEET_HOME.replace("@@TRUSTED@@", t)
         s = s.replace('<section class="sec pad" id="tires"', fh + '<section class="sec pad" id="tires"', 1)
         s = s.replace('<span><strong>Fleet accounts</strong> welcome</span>', '<span><a href="fleet-maintenance-ottawa.html"><strong>Fleet accounts</strong> welcome</a></span>', 1)
