@@ -32,7 +32,7 @@ shutil.copy("/mnt/project-files/kmac-google-profile/v3/cover-white-accent-1920x1
 for _f in (os.listdir(os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos")) if os.path.isdir(os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos")) else []):
     if _f.endswith(".png"): shutil.copy(os.path.join(os.environ.get("FLEET_LOGOS_DIR", "/mnt/project-files/kmac-site-src/fleet-logos"), _f), f"{out}/assets/{_f}")
 SHARP = os.path.dirname(os.path.abspath(__file__)) + "/sharp"
-for f in ("kmac-wordmark.svg", "kmac-makers.png"):
+for f in ("kmac-wordmark.svg",):
     shutil.copy(f"{SHARP}/{f}", f"{out}/assets/{f}")
 
 base = open(BASECSS).read()
@@ -49,7 +49,7 @@ def fix(s):
     # sharp logo: vector wordmark for header and footer; maker emblems shown at half their pixel width
     s = s.replace("kmac-wordmark.png", "kmac-wordmark.svg")
     s = re.sub(r'<img class="flogo" src="([^"]*)kmac-logo-transparent\.png" alt="KMAC Auto">',
-               r'<img class="flogo" src="\1kmac-wordmark.svg" alt="KMAC Auto"><img class="fmakes" src="\1kmac-makers.png" width="603" height="23" alt="Audi, BMW, Volkswagen, Land Rover, Mercedes-Benz, Jaguar">', s)
+               r'<img class="flogo" src="\1kmac-wordmark.svg" alt="KMAC Auto">', s)
     s = s.replace('<span class="lab">© 2026 KMAC Auto Inc.</span>', '<span class="lab">© 2026 KMAC Auto Inc. · Powered by THE ALL THINGS HIP PRODUCTION COMPANY</span>')
     if preview:
         s = re.sub(r'href="/([a-z0-9-]+)"', r'href="\1.html"', s)
