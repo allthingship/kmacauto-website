@@ -39,6 +39,7 @@ open(f"{out}/assets/base.css", "w").write(base)
 def fix(s):
     s = re.sub(re.escape(SQ) + r'[0-9a-f]+/\d+/([\w.-]+)', lambda m: A + MAP[m.group(1)], s)
     assert "squarespace" not in s
+    s = s.replace('<span class="lab">© 2026 KMAC Auto Inc.</span>', '<span class="lab">© 2026 KMAC Auto Inc. · Powered by THE ALL THINGS HIP PRODUCTION COMPANY</span>')
     if preview:
         s = re.sub(r'href="/([a-z0-9-]+)"', r'href="\1.html"', s)
         s = s.replace('href="/"', 'href="index.html"')
