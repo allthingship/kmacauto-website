@@ -57,8 +57,10 @@ def fix(s):
 
 # ---- Dec 31 additions: fleet maintenance, makes we service, battery/rustproofing wording ----
 # Fleet client names shown on the site. Empty this list to drop the "Trusted by" block everywhere.
-# Fleet client names for the "Trusted by" block: left empty until the shop OKs naming clients (names kept in the task notes).
-FLEET_NAMES = []
+# Fleet client names for the "Trusted by" block, one per line, read from a file kept outside the repo.
+_FN = os.environ.get("FLEET_NAMES_FILE", "/mnt/project-files/kmac-site-src/fleet-names.txt")
+FLEET_NAMES = [l.strip() for l in open(_FN)] if os.path.exists(_FN) else []
+FLEET_NAMES = [n for n in FLEET_NAMES if n]
 MAKES = "Mercedes-Benz · BMW · Audi · Volkswagen · Lexus · Toyota · Ford · GM · Chrysler · Dodge · Nissan · Mazda"
 EXTRA_CSS = """
 .kmac .flogo{max-width:760px}
