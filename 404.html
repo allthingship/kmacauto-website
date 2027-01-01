@@ -31,18 +31,18 @@
 .kmac .hero .bdg{width:clamp(110px,13vw,190px)!important}
 @media(max-width:860px){.kmac .hero .txt{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}.kmac .hero .bdg{width:92px!important;justify-self:start;order:-1}}
 @media(max-width:560px){.kmac h1,.kmac .hero h1{font-size:clamp(30px,9.6vw,44px)!important;overflow-wrap:break-word}.kmac h2{font-size:clamp(26px,7.8vw,36px)!important;overflow-wrap:break-word}.kmac .hero .lead{font-size:16px}}
-/* badge motion */
-.kmac .bdg .ani{transform-box:fill-box;transform-origin:50% 50%;animation:var(--an) var(--dur,2.8s) ease-in-out infinite}
-.kmac .a-spin{--an:kspin;--dur:5s;animation-timing-function:linear!important}
-.kmac .a-swing{--an:kswing}.kmac .a-bob{--an:kbob;--dur:2.2s}.kmac .a-pulse{--an:kpulse;--dur:2.4s}
-.kmac .a-tilt{--an:ktilt;--dur:3s}.kmac .a-squash{--an:ksquash;--dur:1.8s}
-.kmac svg.bdg.float{animation:kfloat 3.2s ease-in-out infinite}
-@keyframes kspin{to{transform:rotate(360deg)}}
-@keyframes kswing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
-@keyframes kbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@keyframes kpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@keyframes ktilt{0%,60%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}}
-@keyframes ksquash{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.9)}}
-@keyframes kfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.kmac .bdg .ani,.kmac svg.bdg.float{animation-duration:7s}}
+/* badge motion: SMIL animateTransform inside each badge (plays on iPhone Safari too) */
+/* Jan 1: "Find us on" row of listing links above the footer logo */
+.kmac .findus{margin:56px 0 0;padding-top:28px;border-top:1px solid rgba(0,0,0,.12)}
+.kmac .findus h3{margin:0 0 16px}
+.kmac .findus ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.kmac .findus a{display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border:1px solid rgba(0,0,0,.18);border-radius:999px;font-size:14px;line-height:1;color:#111;text-decoration:none;transition:border-color .3s,color .3s}
+.kmac .findus a:hover{border-color:var(--gold);color:var(--goldd)}
+.kmac .findus i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font:700 11px/1 system-ui,-apple-system,sans-serif;font-style:normal;letter-spacing:-.02em}
+.kmac .findus i svg{width:14px;height:14px}
+.kmac .findus + .flogo{margin-top:40px}
+@media(max-width:560px){.kmac .findus a{font-size:13px;padding:6px 12px 6px 6px}.kmac .findus i{width:24px;height:24px}}
+/* Jan 1: service badges are the home page's own moving pictures; home badge row is clickable */
+.kmac img.bdg{background:none;display:block;height:auto;aspect-ratio:1/1;object-fit:contain}
+.kmac .car.row a{cursor:pointer}.kmac .car.row a circle{fill:transparent;transition:fill .3s}.kmac .car.row a:hover circle,.kmac .car.row a:focus circle{fill:rgba(184,145,63,.08)}
 </style></body></html>
