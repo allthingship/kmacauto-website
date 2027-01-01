@@ -155,11 +155,9 @@ HOMEPIC = {"Brakes":"brakes","Tires and rims":"tire","Complete vehicle diagnosti
            "Windshield replacement":"windshield","Windshield wiper replacement":"wipers"}
 ROW_LINKS = ["brake-repair-ottawa.html","engine-repair-ottawa.html","tires-and-rims-ottawa.html","car-diagnostics-ottawa.html",
              "oil-change-ottawa.html","engine-repair-ottawa.html","car-batteries-ottawa.html","steering-suspension-ottawa.html",
-             "wheel-alignment-ottawa.html","rustproofing-ottawa.html",
-             "windshield-replacement-ottawa.html","windshield-wipers-ottawa.html"]
+             "wheel-alignment-ottawa.html","rustproofing-ottawa.html"]
 ROW_NAMES = ["Brakes","Engine repair","Tires and rims","Complete vehicle diagnostics","Oil changes and maintenance",
-             "Engine repair","Batteries","Steering and suspension","Wheel alignment","Rustproofing",
-             "Windshield replacement","Windshield wiper replacement"]
+             "Engine repair","Batteries","Steering and suspension","Wheel alignment","Rustproofing"]
 def row12(h):
     """Jan 1 (user): windshield and wiper badges join the home row -> 12-badge pictures, row 2 badges wider."""
     if "kmac-hero-badges-10-" not in h: return h
@@ -224,6 +222,5 @@ for p in sys.argv[1:]:
     h = h.replace("</body>", CSS + "</body>", 1)
     h = animate_badges(h)
     h = find_us(h)
-    h = row12(h)
     h = home_row_links(h)
     open(p, "w").write(h)
