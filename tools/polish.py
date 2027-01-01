@@ -176,6 +176,16 @@ def home_row_links(h):
         f'<circle cx="{90 + (95.5 + 152 * b) * sx:.1f}" cy="{170 + 246.5 * sy:.1f}" r="{66.5 * sx:.1f}"/></a>'
         for b, (u, n) in enumerate(zip(ROW_LINKS, ROW_NAMES)))
     return h[:m.start()] + m.group(1) + m.group(2) + links + m.group(3) + h[m.end():]
+def link_icons(h):
+    """Jan 1 (user): each services-list icon links to its service page, like the name beside it."""
+    i = h.find('<div class="idx">')
+    if i < 0 or 'class="icl"' in h: return h
+    j = h.find('</section>', i); seg = h[i:j]
+    seg = re.sub(r'<div><span>((?:(?!<h3>).)*?)</span><h3><a href="([^"]+)">',
+                 lambda m: f'<div><span><a class="icl" href="{m.group(2)}" tabindex="-1" aria-hidden="true">{m.group(1)}</a></span><h3><a href="{m.group(2)}">',
+                 seg, flags=re.S)
+    if 'class="icl"' in seg: seg = '<style>.idx .icl{display:inline-block;line-height:0;border:0;text-decoration:none;background:none}</style>' + seg
+    return h[:i] + seg + h[j:]
 def animate_badges(h):
     def fix(m):
         svg = m.group(0); lab = m.group(1)
@@ -223,4 +233,5 @@ for p in sys.argv[1:]:
     h = animate_badges(h)
     h = find_us(h)
     h = home_row_links(h)
+    h = link_icons(h)
     open(p, "w").write(h)
