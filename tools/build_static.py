@@ -130,9 +130,18 @@ def extras(s, slug):
         s = s.replace('<span><strong>Fleet accounts</strong> welcome</span>', '<span><a href="fleet-maintenance-ottawa.html"><strong>Fleet accounts</strong> welcome</a></span>', 1)
         s = s.replace("We do battery work every day and sell new batteries, so we can replace a weak or dead battery and get you back on the road.", "We do battery work every day and sell premium batteries from trusted brands, so we can replace a weak or dead battery and get you back on the road.")
         s = s.replace("Protects your car's body and underside from road salt and rust.", "Long-lasting undercoating that protects your car's body and underside from road salt and rust.")
+        # Jan 1 (user): air conditioning services card after rustproofing, and in the footer list
+        import sys as _s; _s.path.insert(0, "/home/user/kbuild/sharp"); import make_badges as _MB
+        _ac = _MB.svg("ac", "Air conditioning").replace('<svg class="bdg"', '<svg class="bdg" style="display:inline-block;vertical-align:middle;width:44px;height:44px;margin:-6px 14px 0 0"', 1)
+        _card = ('<div><span>' + _ac + '</span><h3><a href="air-conditioning-ottawa.html">Air conditioning</a></h3>'
+                 '<p>A/C checks, recharges, leak repairs, compressor work and cabin air filters to keep you cool all summer.</p></div>')
+        _rp = "road salt and rust.</p></div>"
+        s = s.replace(_rp, _rp + _card, 1)
         i = s.find("<footer")
         if i > 0:
             s = s[:i] + s[i:].replace('<a href="driveon-safety-inspection-ottawa.html">DriveON safety inspections</a>', '<a href="driveon-safety-inspection-ottawa.html">DriveON safety inspections</a><a href="fleet-maintenance-ottawa.html">Fleet maintenance</a>', 1)
+            i = s.find("<footer")
+            s = s[:i] + s[i:].replace('<a href="rustproofing-ottawa.html">Rustproofing</a>', '<a href="rustproofing-ottawa.html">Rustproofing</a><a href="air-conditioning-ottawa.html">Air conditioning</a>', 1)
     if slug == "fleet-maintenance-ottawa" and t:
         s = s.replace('<section class="sec pad dark" id="how">', '<section class="sec pad" style="padding-top:0">' + t + '</section><section class="sec pad dark" id="how">', 1)
     return s

@@ -43,7 +43,7 @@ CSS = """<style id="polish">
 import re
 KIND = {"Batteries":"pulse","Brakes":"swing","Complete vehicle diagnostics":"bob","Engine repair":"swing",
         "Oil changes and maintenance":"tilt","Rustproofing":"pulse","Steering and suspension":"squash",
-        "Tires and rims":"spin","Wheel alignment":"swing"}
+        "Tires and rims":"spin","Wheel alignment":"swing","Air conditioning":"spin"}
 def animate_badges(h):
     def fix(m):
         svg = m.group(0); lab = m.group(1)
