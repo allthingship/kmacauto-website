@@ -137,11 +137,18 @@ def extras(s, slug):
                  '<p>A/C checks, recharges, leak repairs, compressor work and cabin air filters to keep you cool all summer.</p></div>')
         _rp = "road salt and rust.</p></div>"
         s = s.replace(_rp, _rp + _card, 1)
+        # Jan 1 (user): windshield replacement and wiper replacement cards after air conditioning
+        _img = lambda n, a: f'<img src="assets/kmac-badge-{n}-moving.gif" alt="{a}" width="44" height="44" style="display:inline-block;vertical-align:middle;width:44px;height:44px;margin:-6px 14px 0 0">'
+        _gl = ('<div><span>' + _img("windshield", "Windshield replacement") + '</span><h3><a href="windshield-replacement-ottawa.html">Windshield replacement</a></h3>'
+               '<p>Cracked or damaged windshield? We replace it and check everything mounted on the glass.</p></div>'
+               '<div><span>' + _img("wipers", "Windshield wiper replacement") + '</span><h3><a href="windshield-wipers-ottawa.html">Windshield wiper replacement</a></h3>'
+               '<p>New wiper blades and a washer check, so you can see clearly in rain and snow.</p></div>')
+        s = s.replace(_card, _card + _gl, 1)
         i = s.find("<footer")
         if i > 0:
             s = s[:i] + s[i:].replace('<a href="driveon-safety-inspection-ottawa.html">DriveON safety inspections</a>', '<a href="driveon-safety-inspection-ottawa.html">DriveON safety inspections</a><a href="fleet-maintenance-ottawa.html">Fleet maintenance</a>', 1)
             i = s.find("<footer")
-            s = s[:i] + s[i:].replace('<a href="rustproofing-ottawa.html">Rustproofing</a>', '<a href="rustproofing-ottawa.html">Rustproofing</a><a href="air-conditioning-ottawa.html">Air conditioning</a>', 1)
+            s = s[:i] + s[i:].replace('<a href="rustproofing-ottawa.html">Rustproofing</a>', '<a href="rustproofing-ottawa.html">Rustproofing</a><a href="air-conditioning-ottawa.html">Air conditioning</a><a href="windshield-replacement-ottawa.html">Windshield replacement</a><a href="windshield-wipers-ottawa.html">Windshield wipers</a>', 1)
     if slug == "fleet-maintenance-ottawa" and t:
         s = s.replace('<section class="sec pad dark" id="how">', '<section class="sec pad" style="padding-top:0">' + t + '</section><section class="sec pad dark" id="how">', 1)
     return s

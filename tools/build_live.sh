@@ -7,3 +7,5 @@ for f in "$OUT"/*.html; do python3 -I $D/header_variants.py "$f" "$f" b; done
 python3 -I $D/polish.py "$OUT"/*.html
 # Jan 1: service page badges use the home page's own moving pictures (cut from kmac-hero-badges-10-moving.gif)
 cp $D/homebadges/*.gif "$OUT"/assets/
+# Jan 1: windshield + wiper badges (single GIFs and the 12-badge home row)
+cp $D/glass-assets/* "$OUT"/assets/

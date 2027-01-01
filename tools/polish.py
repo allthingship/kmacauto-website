@@ -151,12 +151,23 @@ def fleet_motion(svg):
     return head + ring + lines + '<g>' + rock + "".join(body) + '</g>' + "".join(wheels) + '</svg>'
 HOMEPIC = {"Brakes":"brakes","Tires and rims":"tire","Complete vehicle diagnostics":"scanner",
            "Oil changes and maintenance":"oil","Engine repair":"plug","Batteries":"battery",
-           "Steering and suspension":"suspension","Wheel alignment":"align","Rustproofing":"rust"}
+           "Steering and suspension":"suspension","Wheel alignment":"align","Rustproofing":"rust",
+           "Windshield replacement":"windshield","Windshield wiper replacement":"wipers"}
 ROW_LINKS = ["brake-repair-ottawa.html","engine-repair-ottawa.html","tires-and-rims-ottawa.html","car-diagnostics-ottawa.html",
              "oil-change-ottawa.html","engine-repair-ottawa.html","car-batteries-ottawa.html","steering-suspension-ottawa.html",
-             "wheel-alignment-ottawa.html","rustproofing-ottawa.html"]
+             "wheel-alignment-ottawa.html","rustproofing-ottawa.html",
+             "windshield-replacement-ottawa.html","windshield-wipers-ottawa.html"]
 ROW_NAMES = ["Brakes","Engine repair","Tires and rims","Complete vehicle diagnostics","Oil changes and maintenance",
-             "Engine repair","Batteries","Steering and suspension","Wheel alignment","Rustproofing"]
+             "Engine repair","Batteries","Steering and suspension","Wheel alignment","Rustproofing",
+             "Windshield replacement","Windshield wiper replacement"]
+def row12(h):
+    """Jan 1 (user): windshield and wiper badges join the home row -> 12-badge pictures, row 2 badges wider."""
+    if "kmac-hero-badges-10-" not in h: return h
+    w = 1040 * 1864 / 1560
+    h = h.replace("kmac-hero-badges-10-accent.png", "kmac-hero-badges-12-accent.png").replace("kmac-hero-badges-10-moving.gif", "kmac-hero-badges-12-moving.gif")
+    h = h.replace('viewBox="90 284 1040 102"', f'viewBox="90 284 {w:.1f} 102"', 1)
+    h = h.replace('x="90" y="170" width="1040" height="290"', f'x="90" y="170" width="{w:.1f}" height="290"', 1)
+    return h
 def home_row_links(h):
     """Each badge in the home page row links to its service page (circles over the moving picture)."""
     m = re.search(r'(<svg class="car row"[^>]*>)(.*?)(</svg>)', h, re.S)
@@ -213,5 +224,6 @@ for p in sys.argv[1:]:
     h = h.replace("</body>", CSS + "</body>", 1)
     h = animate_badges(h)
     h = find_us(h)
+    h = row12(h)
     h = home_row_links(h)
     open(p, "w").write(h)

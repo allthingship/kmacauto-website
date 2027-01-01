@@ -33,18 +33,33 @@ def body(name):
         s=suspension(); return s.replace('<path class="coil"',f'<path stroke="{G}"')
     if name=='align':
         s=I.align(); i=s.index('<path d="M-17-15'); return s[:i]+f'<g stroke="{N}">'+s[i:]+'</g>'
+    if name=='ac':
+        import math
+        B='#3a86c8'; arms=''
+        for k in range(6):
+            a=math.radians(k*60-90); c,si=math.cos(a),math.sin(a)
+            x,y=25*c,25*si; arms+=f'<path d="M0 0L{x:.1f} {y:.1f}"/>'
+            for r,l in ((12,7),(19,6)):
+                bx,by=r*c,r*si
+                for t in (-1,1):
+                    b=a+t*math.radians(42); arms+=f'<path d="M{bx:.1f} {by:.1f}l{l*math.cos(b):.1f} {l*math.sin(b):.1f}"/>'
+        return f'<g stroke="{B}">{arms}</g><circle r="5" stroke="#111"/>'
+    if name=='windshield':
+        import glass; return glass.windshield(0.3)
+    if name=='wipers':
+        import glass; return glass.wipers(0.3)
     if name=='rust':
         return RU.rust(G)
     raise KeyError(name)
 def svg(name, label):
     sw,k=2.4,1.1
     m=sw/k
-    b=body(name).replace('THIN',f"{m*.55:.2f}").replace('MID',f"{m*.72:.2f}")
+    b=body(name).replace('THINX',f"{m*.55/.8:.2f}").replace('MIDX',f"{m*.95/.8:.2f}").replace('BASEX',f"{m/.8:.2f}").replace('THIN',f"{m*.55:.2f}").replace('MID',f"{m*.72:.2f}")
     ring=f'<circle r="44" fill="#fff" stroke="{G}" stroke-width="{m*.85:.2f}"/>'
     return (f'<svg class="bdg" viewBox="-50 -50 100 100" role="img" aria-label="{label}">'
             f'<g transform="scale({k})" fill="#fff" stroke="#111" stroke-width="{m:.2f}" stroke-linecap="round">{ring}{b}</g></svg>')
 # index in the old sprite -> badge name
-BY_INDEX={0:'brakes',1:'tools',2:'tire',3:'scanner',4:'oil',5:'plug',6:'battery',7:'suspension',8:'align',9:'rust'}
+BY_INDEX={'a':'ac','w':'windshield','x':'wipers',0:'brakes',1:'tools',2:'tire',3:'scanner',4:'oil',5:'plug',6:'battery',7:'suspension',8:'align',9:'rust'}
 if __name__=='__main__':
     import cairosvg
     out=sys.argv[1]; os.makedirs(out,exist_ok=True)
